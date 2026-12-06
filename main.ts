@@ -1,43 +1,46 @@
 // Call the Bitcoin number — one price call for 00:00 UTC on 8 December 2026,
 // plus one sentence of reasoning. Writes the call to /output/entry.txt.
 //
-// Round 3 refresh (resubmit-all audit, 6 Dec 2026 evening). The round 2
-// call was $45,850, written when spot was $43,993: a +4.2% short-covering
-// bounce off the $40,833 capitulation wick toward $46,329 resistance. By
-// 11:46 UTC on 6 Dec the market had already delivered most of that move:
-// Binance BTC/USDT printed $45,130.26 (Finnhub snapshot), the day's high
-// reached $45,400, and spot reclaimed the $45,000 level the round 2 text
-// treats as future. The round 2 call now sits only +1.6% above a spot
-// that has already broken the post-crash range, so its stated driver
-// (covering lifts price about 4%) no longer matches the size of the move
-// left between spot and the call.
+// Round 3 refresh (round-10 go-ahead, 6 Dec 2026 evening, final 21:45 WITA).
+// The standing round 2 call is $45,850, written when spot was $43,993: a
+// +4.2% short-covering bounce off the $40,833 capitulation wick toward the
+// $46,329 resistance shelf. Round 2 judged 845 of 2,231 (score 379374);
+// the entries ranked around it still anchor to crash levels ($42,600,
+// $41,850), and the live market has left all of them behind.
 //
-// The round 3 call re-anchors to the live range. The $40,833 wick held
-// twice, spot reclaimed $45,000, and today's $45,400 high broke the
-// post-crash range that capped the first bounce. With about 12 hours to
-// the 8 Dec 00:00 UTC print, short-covering into Monday carries BTC the
-// remaining +2.4% into the same $46,329 resistance shelf the round 2
-// text names, where ETF outflows cap the bounce just under it. The call
-// is pinned at $46,200, just under that shelf.
+// Live recheck at authoring time (CoinGecko, ~21:00 WITA 6 Dec): spot
+// $46,693, up 12.8% on the day, with a $47,314 day high. Spot has not only
+// delivered round 2's entire +4.2% premise, it has traded $843 through
+// the $45,850 call itself. The standing entry now needs a -1.8% pullback
+// against a +12.8% trend day to be right at the 8 Dec 00:00 UTC print,
+// about 35 hours out. That is the wrong side of the tape.
 //
-// Pairwise gate against the standing round 2 text, on the brief's
-// criteria (real number with real reason, named causal driver, checkable
-// specificity, reason supports the size of the move): round 3 wins
-// specificity (today's $45,400 high break and the $45,000 reclaim are
-// fresher, checkable levels than round 2's stale $43,993 anchor) and
-// fit (a +2.4% covering move matches the distance left to resistance,
-// where round 2's +4.2% premise was already spent by the bounce). The
-// driver chain is unchanged and causal: wick held, reclaim, covering,
-// resistance cap. Round 3 is the entry.
+// The round 3 call re-anchors to the live range: $47,380, +1.5% above
+// spot and just over the $47,314 day-high shelf. The driver is the same
+// short squeeze that powered Sunday, extended by thin weekend books:
+// covering that reclaimed $46,693 carries into Monday's Asia open, where
+// the first real supply sits at the day-high shelf. A +1.5% drift over
+// 35 hours is a modest ask after a +12.8% day; the call prices the
+// retest holding rather than another leg up, and sellers capping the
+// move at the shelf is what keeps it from running to $48,000+.
+//
+// Pairwise gate against the standing round 2 text: round 3 wins on fit
+// (its +1.5% move matches the distance from live spot to the named
+// shelf, where round 2's +4.2% premise is already spent and its call
+// sits below spot) and on specificity (today's $47,314 high and $46,693
+// reclaim are fresher, checkable levels than round 2's $43,993 anchor).
+// Force_Last means this entry replaces round 2 in the final, so it is
+// submitted only because the re-anchor is demonstrably better positioned
+// against current spot and trend.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ENTRY =
-  "BTC $46,200 at 00:00 UTC, 8 Dec 2026. The $40,833 wick held twice, " +
-  "spot reclaimed $45,000 and broke today's $45,400 high, so " +
-  "short-covering lifts BTC into $46,329 resistance, where ETF " +
-  "outflows cap the bounce just under it.";
+  "BTC $47,380 at 00:00 UTC, 8 Dec 2026. Sunday's +12.8% short squeeze " +
+  "reclaimed $46,693 and printed a $47,314 high, so covering into " +
+  "Monday's open carries BTC +1.5% to retest that high shelf before " +
+  "sellers cap it.";
 
 // Mirror the competition gate locally: UTF-8 text of 1..280 characters,
 // not only white space. Fail loudly here rather than write an invalid
@@ -52,12 +55,12 @@ if (Buffer.byteLength(payload, "utf8") !== payload.length) {
 if (!ENTRY.startsWith("BTC $") || !ENTRY.includes("00:00 UTC, 8 Dec 2026")) {
   throw new Error("entry gate: call must open with BTC $ and name 00:00 UTC, 8 Dec 2026");
 }
-// Revision after the first test run: the call itself must be the first
-// dollar figure in the text, so no reader can mistake a support or
-// resistance level in the reasoning for the call.
+// The call itself must be the first dollar figure in the text, so no
+// reader can mistake a support or resistance level in the reasoning
+// for the call.
 const firstFigure = ENTRY.match(/\$\d[\d,]*/)?.[0];
-if (firstFigure !== "$46,200") {
-  throw new Error(`entry gate: first dollar figure is ${firstFigure}, must be the $46,200 call`);
+if (firstFigure !== "$47,380") {
+  throw new Error(`entry gate: first dollar figure is ${firstFigure}, must be the $47,380 call`);
 }
 
 function writeEntry(dir: string): void {
